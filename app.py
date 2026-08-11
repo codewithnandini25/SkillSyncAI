@@ -54,5 +54,31 @@ def about():
 def history():
     results = get_all_results()
     return render_template("history.html", results=results)
+
+
+@app.route("/dashboard")
+def dashboard():
+    results = get_all_results()
+
+    total_resumes = len(results)
+
+    if results:
+        average_match = sum(float(r["match_percentage"]) for r in results) / total_resumes
+        highest_match = max(float(r["match_percentage"]) for r in results)
+        recent_results = results[:5]
+    else:
+        average_match = 0
+        highest_match = 0
+        recent_results = []
+
+    return render_template(
+        "dashboard.html",
+        total_resumes=total_resumes,
+        average_match=round(average_match, 1),
+        highest_match=highest_match,
+        recent_results=recent_results
+    )
+
+
 if __name__ == "__main__":
     app.run(debug=True)

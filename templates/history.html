@@ -121,10 +121,11 @@
     <nav>
         <div class="logo">SkillSync AI</div>
         <div class="links">
-            <a href="/">Home</a>
-            <a href="/analyze">Analyze</a>
-            <a href="/history">History</a>
-            <a href="/about">About</a>
+          <a href="/">Home</a>
+          <a href="/analyze">Analyze</a>
+          <a href="/dashboard">Dashboard</a>
+          <a href="/history">History</a>
+<a href="/about">About</a>
             <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark Mode</button>
         </div>
     </nav>
@@ -143,7 +144,6 @@
                     </div>
                     <div style="text-align: right;">
                         <div class="hist-score">{{ row.match_percentage }}%</div>
-                        <div class="hist-date">{{ row.created_at }}</div>
                     </div>
                 </div>
                 <div class="hist-tags">

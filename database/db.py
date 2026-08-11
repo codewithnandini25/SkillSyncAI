@@ -39,7 +39,7 @@ def get_all_results():
     conn = get_connection()
     cursor = conn.cursor(dictionary=True)
 
-    cursor.execute("SELECT * FROM results ORDER BY created_at DESC")
+    cursor.execute("SELECT * FROM results")
     rows = cursor.fetchall()
 
     cursor.close()

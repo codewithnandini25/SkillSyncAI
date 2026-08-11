@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - SkillSync AI</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        :root {
+            --bg: #f5f7fb;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --card-bg: rgba(255,255,255,0.72);
+            --border: rgba(255,255,255,0.9);
+            --accent: #2563eb;
+            --accent2: #7c3aed;
+            --nav-bg: rgba(255,255,255,0.65);
+        }
+
+        body.dark {
+            --bg: #0b1120;
+            --text: #e5e7eb;
+            --muted: #9ca3af;
+            --card-bg: rgba(30,41,59,0.65);
+            --border: rgba(255,255,255,0.08);
+            --accent: #60a5fa;
+            --accent2: #a78bfa;
+            --nav-bg: rgba(15,23,42,0.7);
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            transition: 0.4s ease;
+        }
+
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.25;
+            z-index: -1;
+        }
+
+        .blob1 {
+            width: 380px;
+            height: 380px;
+            background: #2563eb;
+            top: -120px;
+            left: -100px;
+        }
+
+        .blob2 {
+            width: 330px;
+            height: 330px;
+            background: #7c3aed;
+            right: -100px;
+            top: 250px;
+        }
+
+        nav {
+            background: var(--nav-bg);
+            backdrop-filter: blur(16px);
+            padding: 18px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .links a {
+            text-decoration: none;
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .links a:hover {
+            color: var(--accent);
+        }
+
+        .theme-toggle {
+            cursor: pointer;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 8px 15px;
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 50px auto;
+            padding: 0 20px;
+        }
+
+        .welcome {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .welcome h1 {
+            font-size: 42px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .welcome h1 span {
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .welcome p {
+            color: var(--muted);
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 35px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(16px);
+            padding: 28px;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+            transition: 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 35px rgba(37,99,235,0.15);
+        }
+
+        .card h3 {
+            color: var(--muted);
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .number {
+            font-size: 34px;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .recent {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(16px);
+            padding: 28px;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+        }
+
+        .recent h2 {
+            margin-bottom: 18px;
+            font-size: 22px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        .match {
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .empty {
+            color: var(--muted);
+            padding: 20px 0;
+        }
+
+        @media (max-width: 750px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .links a {
+                display: none;
+            }
+
+            .welcome h1 {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="blob blob1"></div>
+    <div class="blob blob2"></div>
+
+    <nav>
+        <div class="logo">SkillSync AI</div>
+
+        <div class="links">
+            <a href="/">Home</a>
+            <a href="/analyze">Analyze</a>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/history">History</a>
+            <a href="/about">About</a>
+
+            <button class="theme-toggle" onclick="toggleTheme()">
+                🌙 Dark Mode
+            </button>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <div class="welcome">
+            <h1>SkillSync <span>Dashboard</span></h1>
+            <p>Track your resume analysis and job matching performance.</p>
+        </div>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>📄 Total Analyses</h3>
+                <div class="number">{{ total_resumes }}</div>
+            </div>
+
+            <div class="card">
+                <h3>🎯 Average Match</h3>
+                <div class="number">{{ average_match }}%</div>
+            </div>
+
+            <div class="card">
+                <h3>🏆 Highest Match</h3>
+                <div class="number">{{ highest_match }}%</div>
+            </div>
+
+        </div>
+
+        <div class="recent">
+
+            <h2>Recent Analyses</h2>
+
+            {% if recent_results %}
+
+            <table>
+                <tr>
+                    <th>Resume</th>
+                    <th>Job Title</th>
+                    <th>Match Score</th>
+                </tr>
+
+                {% for result in recent_results %}
+                <tr>
+                    <td>{{ result.resume_name }}</td>
+                    <td>{{ result.job_title }}</td>
+                    <td class="match">{{ result.match_percentage }}%</td>
+                </tr>
+                {% endfor %}
+            </table>
+
+            {% else %}
+
+            <p class="empty">No resume analyses yet.</p>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <script>
+        function toggleTheme() {
+            document.body.classList.toggle("dark");
+
+            localStorage.setItem(
+                "theme",
+                document.body.classList.contains("dark") ? "dark" : "light"
+            );
+        }
+
+        if (localStorage.getItem("theme") === "dark") {
+            document.body.classList.add("dark");
+        }
+    </script>
+
+</body>
+</html>
