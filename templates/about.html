@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>About - SkillSync AI</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        html { scroll-behavior: smooth; }
+
+        :root {
+            --bg: #f5f7fb; --text: #1f2937; --card-bg: rgba(255,255,255,0.7);
+            --card-border: rgba(255,255,255,0.9); --muted: #6b7280; --accent: #2563eb;
+            --accent2: #7c3aed; --footer-bg: #0f172a; --nav-bg: rgba(255,255,255,0.6);
+        }
+
+        body.dark {
+            --bg: #0b1120; --text: #e5e7eb; --card-bg: rgba(30,41,59,0.6);
+            --card-border: rgba(255,255,255,0.08); --muted: #9ca3af; --accent: #60a5fa;
+            --accent2: #a78bfa; --footer-bg: #020617; --nav-bg: rgba(15,23,42,0.6);
+        }
+
+        body {
+            background: var(--bg); color: var(--text);
+            transition: background 0.4s ease, color 0.4s ease;
+            overflow-x: hidden; position: relative; min-height: 100vh;
+            animation: pageIn 0.5s ease;
+        }
+
+        @keyframes pageIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .blob { position: fixed; border-radius: 50%; filter: blur(90px); opacity: 0.35; z-index: -1; animation: float 12s ease-in-out infinite; }
+        .blob1 { width: 400px; height: 400px; background: #2563eb; top: -100px; left: -100px; }
+        .blob2 { width: 350px; height: 350px; background: #7c3aed; bottom: -100px; right: -100px; animation-delay: 3s; }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -30px) scale(1.1); }
+        }
+
+        nav {
+            background: var(--nav-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            padding: 18px 8%; display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--card-border);
+        }
+
+        .logo {
+            font-size: 24px; font-weight: 800;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+
+        nav .links { display: flex; align-items: center; gap: 24px; }
+        nav a { text-decoration: none; color: var(--text); font-weight: 500; font-size: 15px; }
+
+        .theme-toggle {
+            cursor: pointer; background: var(--card-bg); border: 1px solid var(--card-border);
+            border-radius: 20px; padding: 8px 16px; font-size: 14px; color: var(--text);
+            transition: all 0.25s ease; backdrop-filter: blur(10px);
+        }
+        .theme-toggle:hover { transform: scale(1.05); border-color: var(--accent); }
+
+        .content { max-width: 800px; margin: 0 auto; padding: 80px 20px; }
+
+        .content h1 {
+            font-size: 40px; font-weight: 800; margin-bottom: 16px;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+
+        .content > p.lead { font-size: 17px; color: var(--muted); margin-bottom: 40px; line-height: 1.7; }
+
+        .step-card {
+            background: var(--card-bg); border: 1px solid var(--card-border);
+            backdrop-filter: blur(16px); border-radius: 16px; padding: 24px 28px;
+            margin-bottom: 18px; display: flex; gap: 20px; align-items: flex-start;
+            opacity: 0; animation: fadeUp 0.6s ease forwards;
+        }
+        .step-card:nth-child(1) { animation-delay: 0.1s; }
+        .step-card:nth-child(2) { animation-delay: 0.2s; }
+        .step-card:nth-child(3) { animation-delay: 0.3s; }
+        .step-card:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .step-num {
+            width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: white; font-weight: 800; display: flex; align-items: center; justify-content: center;
+        }
+
+        .step-card h3 { font-size: 17px; margin-bottom: 6px; }
+        .step-card p { color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+        .tech-section { margin-top: 50px; }
+        .tech-section h2 { font-size: 24px; margin-bottom: 18px; }
+
+        .tech-tags { display: flex; flex-wrap: wrap; gap: 10px; }
+        .tech-tag {
+            padding: 8px 18px; border-radius: 20px; background: var(--card-bg);
+            border: 1px solid var(--card-border); font-size: 13px; font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+
+        .note-box {
+            margin-top: 40px; padding: 20px 24px; border-radius: 14px;
+            background: var(--card-bg); border: 1px solid var(--card-border);
+            border-left: 4px solid var(--accent); font-size: 14px; color: var(--muted); line-height: 1.6;
+        }
+
+        footer { text-align: center; padding: 28px; background: var(--footer-bg); color: #cbd5e1; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <div class="blob blob1"></div>
+    <div class="blob blob2"></div>
+
+    <nav>
+        <div class="logo">SkillSync AI</div>
+        <div class="links">
+            <a href="/">Home</a>
+            <a href="/analyze">Analyze</a>
+            <a href="/history">History</a>
+            <a href="/about">About</a>
+            <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark Mode</button>
+        </div>
+    </nav>
+
+    <div class="content">
+        <h1>About SkillSync AI</h1>
+        <p class="lead">
+            SkillSync AI is a resume analysis tool that compares your skills against
+            job role requirements — helping you understand your fit for a role and
+            what to learn next.
+        </p>
+
+        <div class="step-card">
+            <div class="step-num">1</div>
+            <div>
+                <h3>Upload Your Resume</h3>
+                <p>You upload a PDF or DOCX resume, and the file is saved and read by the system.</p>
+            </div>
+        </div>
+
+        <div class="step-card">

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Match Result - SkillSync AI</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        html { scroll-behavior: smooth; }
+
+        :root {
+            --bg: #f5f7fb; --text: #1f2937; --card-bg: rgba(255,255,255,0.75);
+            --card-border: rgba(255,255,255,0.9); --muted: #6b7280; --accent: #2563eb;
+            --accent2: #7c3aed; --score-bg: rgba(37,99,235,0.08); --resource-bg: rgba(0,0,0,0.03);
+            --match-bg: rgba(34,197,94,0.15); --match-text: #15803d;
+            --missing-bg: rgba(239,68,68,0.15); --missing-text: #b91c1c;
+            --ring-track: rgba(0,0,0,0.08);
+        }
+
+        body.dark {
+            --bg: #0b1120; --text: #e5e7eb; --card-bg: rgba(30,41,59,0.65);
+            --card-border: rgba(255,255,255,0.08); --muted: #9ca3af; --accent: #60a5fa;
+            --accent2: #a78bfa; --score-bg: rgba(96,165,250,0.1); --resource-bg: rgba(255,255,255,0.04);
+            --match-bg: rgba(34,197,94,0.15); --match-text: #4ade80;
+            --missing-bg: rgba(239,68,68,0.15); --missing-text: #f87171;
+            --ring-track: rgba(255,255,255,0.08);
+        }
+
+        body {
+            background: var(--bg); color: var(--text); min-height: 100vh;
+            padding: 60px 20px; display: flex; justify-content: center;
+            position: relative; overflow-x: hidden;
+            transition: background 0.4s ease, color 0.4s ease;
+            animation: pageIn 0.5s ease;
+        }
+
+        @keyframes pageIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .blob { position: fixed; border-radius: 50%; filter: blur(90px); opacity: 0.3; z-index: -1; animation: float 12s ease-in-out infinite; }
+        .blob1 { width: 400px; height: 400px; background: #2563eb; top: -100px; left: -100px; }
+        .blob2 { width: 350px; height: 350px; background: #7c3aed; bottom: -100px; right: -100px; animation-delay: 3s; }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -30px) scale(1.1); }
+        }
+
+        .theme-toggle {
+            position: fixed; top: 20px; right: 20px; cursor: pointer;
+            background: var(--card-bg); border: 1px solid var(--card-border);
+            border-radius: 20px; padding: 8px 16px; font-size: 14px; color: var(--text);
+            backdrop-filter: blur(10px); transition: all 0.25s ease; z-index: 10;
+        }
+        .theme-toggle:hover { transform: scale(1.05); }
+
+        .container {
+            background: var(--card-bg); border: 1px solid var(--card-border);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            width: 100%; max-width: 650px; padding: 45px; border-radius: 22px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15); animation: fadeUp 0.7s ease;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 { font-size: 30px; font-weight: 800; margin-bottom: 6px; }
+        .job-title { color: var(--muted); margin-bottom: 30px; font-size: 15px; }
+
+        .score-wrap { display: flex; justify-content: center; margin-bottom: 30px; }
+
+        .ring { position: relative; width: 180px; height: 180px; }
+        .ring svg { transform: rotate(-90deg); width: 180px; height: 180px; }
+        .ring circle {
+            fill: none; stroke-width: 14; stroke-linecap: round;
+        }
+        .ring .track { stroke: var(--ring-track); }
+        .ring .progress {
+            stroke: url(#gradient);
+            stroke-dasharray: 502;
+            stroke-dashoffset: 502;
+            transition: stroke-dashoffset 1.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .ring .center-text {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            text-align: center;
+        }
+        .ring .center-text .pct {
+            font-size: 34px; font-weight: 800;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .ring .center-text .lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+        .section { margin-bottom: 26px; opacity: 0; animation: fadeUp 0.6s ease forwards; }
+        .section:nth-of-type(1) { animation-delay: 0.15s; }
+        .section:nth-of-type(2) { animation-delay: 0.3s; }
+        .section:nth-of-type(3) { animation-delay: 0.45s; }
+
+        .section h3 { font-size: 16px; margin-bottom: 12px; }
+
+        .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+        .tag { padding: 7px 16px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+        .tag.match { background: var(--match-bg); color: var(--match-text); }
+        .tag.missing { background: var(--missing-bg); color: var(--missing-text); }
+
+        .resources { list-style: none; }
+        .resources li {
+            padding: 12px 16px; background: var(--resource-bg); border-left: 3px solid var(--accent);
+            border-radius: 8px; margin-bottom: 9px; font-size: 14px; transition: transform 0.2s ease;
+        }
+        .resources li:hover { transform: translateX(4px); }
+        .resources a { color: var(--accent); }
+
+        .back-link {
+            display: inline-block; margin-top: 15px; color: var(--accent); text-decoration: none;
+            font-weight: 700; font-size: 14px; transition: transform 0.2s ease;
+        }
+        .back-link:hover { transform: translateX(-4px); }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+
+    <div class="blob blob1"></div>
+    <div class="blob blob2"></div>
+
+    <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark Mode</button>
+
+    <div class="container">
+        <h1>Job Match Result</h1>
+        <p class="job-title">Role: {{ result.job_title }}</p>
+
+        <div class="score-wrap">
+            <div class="ring">
+                <svg viewBox="0 0 180 180">
+                    <defs>
+                        <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="var(--accent)" />
+                            <stop offset="100%" stop-color="var(--accent2)" />
+                        </linearGradient>
+                    </defs>
+                    <circle class="track" cx="90" cy="90" r="80"></circle>
+                    <circle class="progress" id="progressRing" cx="90" cy="90" r="80"></circle>
+                </svg>
+                <div class="center-text">
+                    <div class="pct" id="scoreNum">0%</div>
+                    <div class="lbl">Match Score</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>✅ Matching Skills</h3>
+            <div class="tags">
+                {% for skill in result.matching_skills %}
+                <span class="tag match">{{ skill }}</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>❌ Missing Skills</h3>
+            <div class="tags">
+                {% for skill in result.missing_skills %}
+                <span class="tag missing">{{ skill }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="section">
+            <h3>📚 Recommended Resources</h3>
+            <ul class="resources">
+                {% for rec in result.recommendations %}
+                <li>{{ rec }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <a href="/analyze" class="back-link">← Analyze Another Resume</a>
+    </div>
+    <script>
+        function toggleTheme() {
+            document.body.classList.toggle("dark");
+            localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+        }
+        if (localStorage.getItem("theme") === "dark") {
+            document.body.classList.add("dark");
+        }
+
+        const matchPercentage = {{ result.match_percentage }};
+        const circumference = 502;
+        const ring = document.getElementById("progressRing");
+        const scoreNum = document.getElementById("scoreNum");
+
+        window.addEventListener("load", () => {
+            const offset = circumference - (matchPercentage / 100) * circumference;
+            ring.style.strokeDashoffset = offset;
+
+            let count = 0;
+            const step = Math.max(1, Math.ceil(matchPercentage / 40));
+            const timer = setInterval(() => {
+                count += step;
+                if (count >= matchPercentage) {
+                    count = matchPercentage;
+                    clearInterval(timer);
+                }
+                scoreNum.textContent = count + "%";
+            }, 30);
+        });
+        if (matchPercentage >= 50) {
+                setTimeout(() => {
+                    confetti({
+                        particleCount: 150,
+                        spread: 80,
+                        origin: { y: 0.4 },
+                        colors: ['#2563eb', '#7c3aed', '#60a5fa', '#a78bfa']
+                    });
+                }, 600);
+            }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillSync AI</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        html { scroll-behavior: smooth; }
+
+        :root {
+            --bg: #f5f7fb; --text: #1f2937; --card-bg: rgba(255,255,255,0.7);
+            --card-border: rgba(255,255,255,0.9); --muted: #6b7280; --accent: #2563eb;
+            --accent2: #7c3aed; --footer-bg: #0f172a; --nav-bg: rgba(255,255,255,0.6);
+        }
+
+        body.dark {
+            --bg: #0b1120; --text: #e5e7eb; --card-bg: rgba(30,41,59,0.6);
+            --card-border: rgba(255,255,255,0.08); --muted: #9ca3af; --accent: #60a5fa;
+            --accent2: #a78bfa; --footer-bg: #020617; --nav-bg: rgba(15,23,42,0.6);
+        }
+
+        body {
+            background: var(--bg); color: var(--text);
+            transition: background 0.4s ease, color 0.4s ease;
+            overflow-x: hidden; position: relative; min-height: 100vh;
+            animation: pageIn 0.5s ease;
+        }
+
+        @keyframes pageIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .blob { position: fixed; border-radius: 50%; filter: blur(90px); opacity: 0.35; z-index: -1; animation: float 12s ease-in-out infinite; }
+        .blob1 { width: 400px; height: 400px; background: #2563eb; top: -100px; left: -100px; }
+        .blob2 { width: 350px; height: 350px; background: #7c3aed; top: 300px; right: -100px; animation-delay: 2s; }
+        .blob3 { width: 300px; height: 300px; background: #06b6d4; bottom: -100px; left: 40%; animation-delay: 4s; }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -30px) scale(1.1); }
+        }
+
+        nav {
+            background: var(--nav-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            padding: 18px 8%; display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--card-border);
+        }
+
+        .logo {
+            font-size: 24px; font-weight: 800;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+
+        nav .links { display: flex; align-items: center; gap: 28px; }
+        nav a { text-decoration: none; color: var(--text); font-weight: 500; font-size: 15px; }
+
+        .theme-toggle {
+            cursor: pointer; background: var(--card-bg); border: 1px solid var(--card-border);
+            border-radius: 20px; padding: 8px 16px; font-size: 14px; color: var(--text);
+            transition: all 0.25s ease; backdrop-filter: blur(10px);
+        }
+        .theme-toggle:hover { transform: scale(1.05); border-color: var(--accent); }
+
+        .menu-btn { display: none; background: none; border: none; font-size: 24px; color: var(--text); cursor: pointer; }
+
+        .mobile-menu {
+            display: none; flex-direction: column; gap: 16px; padding: 20px 8%;
+            background: var(--nav-bg); backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--card-border);
+        }
+        .mobile-menu.open { display: flex; }
+        .mobile-menu a { text-decoration: none; color: var(--text); font-weight: 500; }
+
+        @media (max-width: 640px) {
+            nav .links > a { display: none; }
+            .menu-btn { display: block; }
+        }
+
+        .hero { text-align: center; padding: 120px 20px 70px; animation: fadeUp 0.9s ease; }
+
+        .badge {
+            display: inline-block; padding: 8px 18px; border-radius: 20px;
+            background: var(--card-bg); border: 1px solid var(--card-border);
+            backdrop-filter: blur(10px); font-size: 13px; font-weight: 600;
+            color: var(--accent); margin-bottom: 25px;
+        }
+
+        .hero h1 { font-size: 56px; font-weight: 800; margin-bottom: 22px; letter-spacing: -1px; line-height: 1.15; }
+        .hero h1 span {
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .hero p { font-size: 18px; color: var(--muted); max-width: 600px; margin: auto; line-height: 1.7; }
+
+        .btn {
+            display: inline-block; margin-top: 38px; padding: 16px 36px;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            color: white; text-decoration: none; border-radius: 12px;
+            font-weight: 700; font-size: 16px; box-shadow: 0 10px 30px rgba(37,99,235,0.35);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+        .btn:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 15px 35px rgba(37,99,235,0.5); }
+
+        .stats {
+            display: flex; justify-content: center; gap: 60px; flex-wrap: wrap;
+            padding: 20px 8% 60px;
+        }
+
+        .stat { text-align: center; opacity: 0; animation: fadeUp 0.6s ease forwards; }
+        .stat:nth-child(1) { animation-delay: 0.1s; }
+        .stat:nth-child(2) { animation-delay: 0.25s; }
+        .stat:nth-child(3) { animation-delay: 0.4s; }
+
+        .stat .num {
+            font-size: 36px; font-weight: 800;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .stat .label { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+        .features { display: flex; justify-content: center; gap: 28px; padding: 30px 8% 100px; flex-wrap: wrap; }
+
+        .card {
+            background: var(--card-bg); border: 1px solid var(--card-border);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            width: 290px; padding: 36px 28px; border-radius: 18px; text-align: center;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            opacity: 0; animation: fadeUp 0.7s ease forwards;
+        }
+        .card:nth-child(1) { animation-delay: 0.15s; }
+        .card:nth-child(2) { animation-delay: 0.3s; }
+        .card:nth-child(3) { animation-delay: 0.45s; }
+        .card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(37,99,235,0.15); }
+
+        .icon {
+            font-size: 38px; width: 70px; height: 70px; display: flex;
+            align-items: center; justify-content: center; margin: 0 auto 18px;
+            border-radius: 16px; background: linear-gradient(135deg, var(--accent), var(--accent2));
+        }
+
+        .card h3 { margin-bottom: 10px; font-size: 18px; }
+        .card p { color: var(--muted); line-height: 1.6; font-size: 14px; }
+
+        footer { text-align: center; padding: 28px; background: var(--footer-bg); color: #cbd5e1; font-size: 14px; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="blob blob1"></div>
+    <div class="blob blob2"></div>
+    <div class="blob blob3"></div>
+
+    <nav>
+        <div class="logo">SkillSync AI</div>
+        <div class="links">
+            <a href="/">Home</a>
+            <a href="/analyze">Analyze</a>
+            <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark Mode</button>
+            <button class="menu-btn" onclick="toggleMenu()">☰</button>
+        </div>
+    </nav>
+
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="/">Home</a>
+        <a href="/analyze">Analyze</a>
+    </div>
+
+    <section class="hero">
+        <span class="badge">✨ AI-Powered Career Assistant</span>
+        <h1>Build Your Career<br>with <span>AI</span></h1>
+        <p>
+            Analyze your resume, match your skills with job requirements,
+            discover missing skills, and find better career opportunities.
+        </p>
+        <a href="/analyze" class="btn">🚀 Analyze My Resume</a>
+    </section>
+
+    <section class="stats">
+        <div class="stat">
+            <div class="num" id="stat1">0</div>
+            <div class="label">Resumes Analyzed</div>
+        </div>
+        <div class="stat">
+            <div class="num" id="stat2">0</div>
+            <div class="label">Job Roles Supported</div>
+        </div>
+        <div class="stat">
+            <div class="num" id="stat3">0%</div>
+            <div class="label">Free to Use</div>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="card">
+            <div class="icon">📄</div>
+            <h3>Resume Analysis</h3>
+            <p>Upload your resume and extract important skills and information instantly.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">🎯</div>
+            <h3>Job Matching</h3>
+            <p>Compare your skills with job requirements and get a live match score.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">📈</div>
+            <h3>Skill Gap</h3>
+            <p>Find missing skills and understand exactly what to learn next.</p>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2026 SkillSync AI | AI-Powered Career Assistant</p>
+    </footer>
+
+    <script>
+        function toggleTheme() {
+            document.body.classList.toggle("dark");
+            localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+        }
+        if (localStorage.getItem("theme") === "dark") {
+            document.body.classList.add("dark");
+        }
+
+        function toggleMenu() {
+            document.getElementById("mobileMenu").classList.toggle("open");
+        }
+
+        function animateCount(id, target, suffix) {
+            let count = 0;
+            const step = Math.ceil(target / 40);
+            const el = document.getElementById(id);
+            const timer = setInterval(() => {
+                count += step;
+                if (count >= target) {
+                    count = target;
+                    clearInterval(timer);
+                }
+                el.textContent = count + (suffix || "");
+            }, 30);
+        }
+
+        window.addEventListener("load", () => {
+            animateCount("stat1", 500, "+");
+            animateCount("stat2", 4, "");
+            animateCount("stat3", 100, "%");
+        });
+    </script>
+
+</body>
+</html>

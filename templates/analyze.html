@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Analyze Resume - SkillSync AI</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        html { scroll-behavior: smooth; }
+
+        :root {
+            --bg: #f5f7fb; --text: #1f2937; --card-bg: rgba(255,255,255,0.75);
+            --card-border: rgba(255,255,255,0.9); --muted: #6b7280; --accent: #2563eb;
+            --accent2: #7c3aed; --input-bg: rgba(255,255,255,0.6);
+        }
+
+        body.dark {
+            --bg: #0b1120; --text: #e5e7eb; --card-bg: rgba(30,41,59,0.65);
+            --card-border: rgba(255,255,255,0.08); --muted: #9ca3af; --accent: #60a5fa;
+            --accent2: #a78bfa; --input-bg: rgba(255,255,255,0.05);
+        }
+
+        body {
+            background: var(--bg); color: var(--text); min-height: 100vh;
+            display: flex; align-items: center; justify-content: center; padding: 20px;
+            position: relative; overflow: hidden;
+            transition: background 0.4s ease, color 0.4s ease;
+            animation: pageIn 0.5s ease;
+        }
+
+        @keyframes pageIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .blob { position: fixed; border-radius: 50%; filter: blur(90px); opacity: 0.35; z-index: -1; animation: float 12s ease-in-out infinite; }
+        .blob1 { width: 400px; height: 400px; background: #2563eb; top: -100px; left: -100px; }
+        .blob2 { width: 350px; height: 350px; background: #7c3aed; bottom: -100px; right: -100px; animation-delay: 3s; }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -30px) scale(1.1); }
+        }
+
+        .theme-toggle {
+            position: fixed; top: 20px; right: 20px; cursor: pointer;
+            background: var(--card-bg); border: 1px solid var(--card-border);
+            border-radius: 20px; padding: 8px 16px; font-size: 14px; color: var(--text);
+            backdrop-filter: blur(10px); transition: all 0.25s ease;
+        }
+        .theme-toggle:hover { transform: scale(1.05); }
+
+        .container {
+            background: var(--card-bg); border: 1px solid var(--card-border);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            width: 100%; max-width: 500px; padding: 45px; border-radius: 22px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15); text-align: center;
+            animation: fadeUp 0.7s ease;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 { font-size: 28px; font-weight: 800; margin-bottom: 10px; }
+        p.subtitle { color: var(--muted); margin-bottom: 30px; font-size: 14px; }
+
+        .field { text-align: left; margin-bottom: 22px; }
+        label { display: block; margin-bottom: 10px; font-weight: 600; font-size: 14px; }
+
+        .dropzone {
+            border: 2px dashed var(--accent); border-radius: 14px; padding: 30px 20px;
+            text-align: center; cursor: pointer; background: var(--input-bg);
+            transition: all 0.25s ease;
+        }
+        .dropzone:hover, .dropzone.dragover { background: rgba(37,99,235,0.08); transform: scale(1.01); }
+        .dropzone .icon { font-size: 34px; margin-bottom: 10px; }
+        .dropzone .main-text { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+        .dropzone .sub-text { color: var(--muted); font-size: 12px; }
+        .dropzone .filename { margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--accent); word-break: break-all; }
+
+        input[type="file"] { display: none; }
+
+        select {
+            width: 100%; padding: 13px; border: 1px solid var(--card-border); border-radius: 10px;
+            font-size: 14px; outline: none; background: var(--input-bg); color: var(--text);
+            font-family: 'Poppins', sans-serif;
+        }
+        select:focus { border-color: var(--accent); }
+
+        button.submit-btn {
+            width: 100%; padding: 15px; background: linear-gradient(90deg, var(--accent), var(--accent2));
+            color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 700;
+            cursor: pointer; margin-top: 8px; box-shadow: 0 10px 25px rgba(37,99,235,0.3);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        button.submit-btn:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(37,99,235,0.45); }
+        button.submit-btn:disabled { opacity: 0.85; cursor: not-allowed; transform: none; }
+
+        .spinner {
+            display: none; width: 18px; height: 18px; border: 3px solid rgba(255,255,255,0.4);
+            border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite;
+        }
+        .spinner.active { display: inline-block; }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .overlay {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px); z-index: 50; align-items: center; justify-content: center;
+            flex-direction: column; gap: 16px;
+        }
+        .overlay.active { display: flex; }
+        .overlay .big-spinner {
+            width: 60px; height: 60px; border: 5px solid rgba(255,255,255,0.25);
+            border-top-color: #60a5fa; border-radius: 50%; animation: spin 0.8s linear infinite;
+        }
+        .overlay .overlay-text { color: white; font-weight: 600; font-size: 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="blob blob1"></div>
+    <div class="blob blob2"></div>
+
+    <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark Mode</button>
+
+    <div class="container">
+        <h1>Analyze Your Resume</h1>
+        <p class="subtitle">Upload your resume and select a job role to see your match score</p>
+
+        <form action="/analyze" method="POST" enctype="multipart/form-data" onsubmit="showLoading()">
+
+            <div class="field">
+                <label>Upload Resume (PDF/DOCX)</label>
+
+                <div class="dropzone" id="dropzone" onclick="document.getElementById('resumeInput').click()">
+                    <div class="icon">📄</div>
+                    <div class="main-text">Click to upload or drag & drop</div>
+                    <div class="sub-text">PDF or DOCX files only</div>
+                    <div class="filename" id="filename"></div>
+                </div>
+
+                <input type="file" name="resume" id="resumeInput" accept=".pdf,.docx" required>
+            </div>
+
+            <div class="field">
+                <label>Select Job Role</label>
+                <select name="job_title" id="job_title" required>
+                    <option value="Python Developer">Python Developer</option>
+                    <option value="Web Developer">Web Developer</option>
+                    <option value="Data Analyst">Data Analyst</option>
+                    <option value="Machine Learning Engineer">Machine Learning Engineer</option>
+                </select>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn">
+                <span class="spinner" id="btnSpinner"></span>
+                <span id="btnText">Analyze Resume</span>
+            </button>
+
+        </form>
+    </div>
+
+    <div class="overlay" id="overlay">
+        <div class="big-spinner"></div>
+        <div class="overlay-text">Analyzing your resume...</div>
+    </div>
+    <script>
+        function toggleTheme() {
+            document.body.classList.toggle("dark");
+            localStorage.setItem("theme", document.body.classList.contains("dark") ? "dark" : "light");
+        }
+        if (localStorage.getItem("theme") === "dark") {
+            document.body.classList.add("dark");
+        }
+
+        const dropzone = document.getElementById('dropzone');
+        const resumeInput = document.getElementById('resumeInput');
+        const filenameDisplay = document.getElementById('filename');
+
+        resumeInput.addEventListener('change', () => {
+            if (resumeInput.files.length > 0) {
+                filenameDisplay.textContent = "✅ " + resumeInput.files[0].name;
+            }
+        });
+
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.classList.add('dragover');
+        });
+
+        dropzone.addEventListener('dragleave', () => {
+            dropzone.classList.remove('dragover');
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) {
+                resumeInput.files = e.dataTransfer.files;
+                filenameDisplay.textContent = "✅ " + e.dataTransfer.files[0].name;
+            }
+        });
+
+        function showLoading() {
+            document.getElementById('overlay').classList.add('active');
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('btnSpinner').classList.add('active');
+            document.getElementById('btnText').textContent = "Analyzing...";
+        }
+    </script>
+
+</body>
+</html>
